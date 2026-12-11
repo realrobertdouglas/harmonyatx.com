@@ -14,12 +14,20 @@ Website for HarmonyLab Yoga + Pilates (Lakeway / Austin, TX), served by GitHub P
 - `scripts/update_schedule.py`: rebuilds `schedule.js` from the text of HarmonyLab's public Mindbody pages. Standard-library Python 3.
 - `scripts/event-blurbs.json`: short descriptions for events, keyed by the event name exactly as the script prints it.
 
-## Weekly schedule update
+## Weekly schedule update (off for now)
 
-Mindbody's schedule pages are behind bot protection, so nothing here fetches them on its own. Update `schedule.js` once a week, early on Monday, so the homepage shows the new week:
+This is a demo site, so the weekly update is not being run and no scheduled task is set up. `schedule.js` stays as the snapshot of December 7–13, 2026. From Monday, December 14, the homepage shows that week under a note saying the schedule may be out of date, with a link to the live schedule on Mindbody, and events drop off once their date has passed.
+
+Mindbody's schedule pages are behind bot protection, so nothing here fetches them on its own. When updates are switched on, refresh `schedule.js` once a week, early on Monday:
 
 1. In a normal browser, open the [class schedule in week view](https://clients.mindbodyonline.com/classic/ws?studioid=6148&stype=-7&sTG=22&sView=week&sLoc=0) and save the page's text as `classes.txt`.
 2. In the same browser, open the [workshops tab](https://clients.mindbodyonline.com/asp/main_enroll.asp?fl=true&tabID=8) (it needs the first page's session) and save its text as `events.txt`.
 3. Run `python3 scripts/update_schedule.py --classes classes.txt --events events.txt`, then commit and push `schedule.js`.
 
-The script stops without changing anything if a page doesn't look right or isn't for the current week. If an update is missed, the homepage says the schedule may be out of date and links to Mindbody, and events drop off once their date has passed.
+The script stops without changing anything if a page doesn't look right or isn't for the current week.
+
+## To do later
+
+- **Turn on the weekly schedule update** before the site is used for real. Two ways:
+  - A weekly Claude task on the Mac, early on Monday, that opens the two Mindbody pages in Claude's browser, follows the steps above and pushes `schedule.js`. It only runs while the Claude app is open and the Mac is awake.
+  - Replace the typed-in schedule with Mindbody's own schedule widget. It is always current, but setting it up needs the studio's Mindbody login.
