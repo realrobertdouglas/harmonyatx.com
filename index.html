@@ -60,9 +60,11 @@ body{overflow:hidden;background:#14100e;font-family:'DM Sans',system-ui,-apple-s
 .panel .sched-note{color:var(--muted);font-size:.95rem;margin-top:-6px}
 .days{margin-top:22px;border-top:1px solid var(--line);max-width:720px}
 .day{border-bottom:1px solid var(--line)}
-.day summary{display:flex;align-items:center;gap:10px;padding:16px 0;cursor:pointer;list-style:none;font-weight:700;font-size:1.08rem}
+.day summary,.day .sum{display:flex;align-items:center;gap:10px;padding:16px 0;cursor:pointer;list-style:none;font-weight:700;font-size:1.08rem}
+.day .sum{cursor:default}
+.day .sum::after{content:"";width:.9em;font-size:1.4rem}
 .day summary::-webkit-details-marker{display:none}
-.day summary .n{font-weight:500;font-size:.88rem;color:var(--muted);margin-left:auto}
+.day .n{font-weight:500;font-size:.88rem;color:var(--muted);margin-left:auto}
 .day summary::after{content:"+";font-size:1.4rem;line-height:1;width:.9em;text-align:center;font-weight:400}
 .day[open] summary::after{content:"–"}
 .day summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -72,6 +74,8 @@ body{overflow:hidden;background:#14100e;font-family:'DM Sans',system-ui,-apple-s
 .slots time{font-weight:700;font-variant-numeric:tabular-nums}
 .slots .t{color:var(--muted);font-size:.92rem;text-align:right}
 .slots .off .c{text-decoration:line-through;opacity:.65}
+.panel .stale{font-size:.95rem;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin:4px 0 0;max-width:720px}
+.panel .event p{margin:0}
 .events{list-style:none;padding:0;margin:22px 0 0}
 .event{padding:20px 0;border-top:1px solid var(--line)}
 .event:last-child{border-bottom:1px solid var(--line)}
@@ -199,6 +203,7 @@ address{font-style:normal;margin-bottom:1em}
   <button class="arrow" id="next" aria-label="Next version">›</button>
 </nav>
 
+<script src="schedule.js"></script>
 <script>
 /* Design preview only: three concepts for the HarmonyLab Yoga + Pilates homepage.
    Copy comes from harmonylab-homepage-copy.md. Text in [brackets] still needs the owner's input. */
@@ -233,54 +238,62 @@ const OFFERS = [
   ['Workshops', 'Weekend sessions to go deeper. Recent ones: Crochet to Calm and an arm-balance workshop.']
 ];
 
-/* Snapshot of the studio's public Mindbody schedule, read December 10, 2026.
-   On the real site this block should be Mindbody's live schedule, not typed-in text. */
-const WEEK = 'Week of December 7–13';
-const SCHEDULE = [
-  ['Monday', 1, [
-    ['9:30 am', 'Hot Pilates', 'Nicki'],
-    ['12:00 pm', 'Hot Power Yoga', 'Nicki'],
-    ['6:00 pm', 'Hot Power Yoga', 'Laura'],
-    ['7:30 pm', 'Candlelight Yin', 'Laura']]],
-  ['Tuesday', 2, [
-    ['8:00 am', 'Hot Power Yoga', 'Laura'],
-    ['9:30 am', 'Hot Power Yoga', 'Laura'],
-    ['12:00 pm', 'Hot Pilates', 'Laura'],
-    ['1:15 pm', 'Breathwork &amp; Meditation · 45 min', 'Laura'],
-    ['6:00 pm', 'Hot Pilates', 'Nora Jeanne']]],
-  ['Wednesday', 3, [
-    ['8:00 am', 'Hot Power Yoga', 'Cancelled Dec 9', true],
-    ['9:30 am', 'Sculpt and Flow', 'Laura'],
-    ['12:00 pm', 'Hot Power Yoga', 'Laura'],
-    ['6:00 pm', 'Hot Power Yoga', 'Eva']]],
-  ['Thursday', 4, [
-    ['8:00 am', 'Hot Power Yoga', 'Eva'],
-    ['9:30 am', 'Hot Power Yoga', 'Eva'],
-    ['12:00 pm', 'Hot Power Yoga', 'Nicki'],
-    ['6:00 pm', 'Hot Pilates', 'Nora Jeanne']]],
-  ['Friday', 5, [
-    ['8:00 am', 'Hot Power Yoga', 'Laura'],
-    ['9:30 am', 'Hot Pilates', 'Laura'],
-    ['12:00 pm', 'Hot Slow Power Flow', 'Laura'],
-    ['4:30 pm', 'Yin Yoga · in studio or @home', 'Brandy']]],
-  ['Saturday', 6, [
-    ['10:00 am', 'Hot Power Yoga · 75 min', 'Laura']]],
-  ['Sunday', 0, [
-    ['12:00 pm', 'Hot Power Yoga', 'Nicki'],
-    ['6:00 pm', 'Candlelit Sound Bath &amp; Yoga Nidra · special event', 'Laura']]]
-];
+/* The class schedule and upcoming events come from schedule.js, which the weekly
+   update rebuilds from the studio's public Mindbody pages (scripts/update_schedule.py). */
+const DATA = window.HARMONY_SCHEDULE || { weekStart: '', weekEnd: '', days: [], events: [] };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const fromISO = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
 
-/* Upcoming events from the studio's public Mindbody workshops tab, read December 10, 2026. */
-const EVENTS = [
-  { name: 'Winter Stillness: Candlelit Sound Bath &amp; Yoga Nidra',
-    when: 'Sunday, December 13 · 6:00–7:00 PM',
-    desc: 'Settle in to crystal singing bowls and guided rest. No experience needed. With Laura.',
-    cost: '$35 members · $40 non-members' },
-  { name: 'New Year Vision Board Workshop',
-    when: 'Sunday, January 10 · 5:00–8:00 PM',
-    desc: 'Breathwork and a guided visualization, then make a vision board to take home. Closes with a sound bath. All materials provided. With Laura.',
-    cost: '$45' }
-];
+// Today's date at the studio (Central time) as YYYY-MM-DD, to compare with the data's dates.
+const TODAY = (() => {
+  const now = new Date();
+  try {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .formatToParts(now).map(x => [x.type, x.value]));
+    return `${p.year}-${p.month}-${p.day}`;
+  } catch (e) {
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }
+})();
+// If a weekly update is missed, say so instead of passing off an old week as this one.
+const STALE = !DATA.weekEnd || TODAY > DATA.weekEnd;
+const UPCOMING = (DATA.events || []).filter(e => e.date >= TODAY).slice(0, 4);
+
+function weekLabel() {
+  if (!DATA.weekStart || !DATA.weekEnd) return '';
+  const s = fromISO(DATA.weekStart), e = fromISO(DATA.weekEnd);
+  return s.getMonth() === e.getMonth()
+    ? `Week of ${MONTH_NAMES[s.getMonth()]} ${s.getDate()}–${e.getDate()}`
+    : `Week of ${MONTH_NAMES[s.getMonth()]} ${s.getDate()} – ${MONTH_NAMES[e.getMonth()]} ${e.getDate()}`;
+}
+
+function classLabel(c) {
+  if (c.special) return `${esc(c.name)} · special event`;
+  return c.minutes && c.minutes !== 60 ? `${esc(c.name)} · ${c.minutes} min` : esc(c.name);
+}
+
+function eventHTML(e) {
+  const about = [esc(e.blurb), e.teacher ? `With ${esc(e.teacher)}.` : ''].filter(Boolean).join(' ');
+  return `<li class="event"><h3>${esc(e.name)}</h3><p class="when">${esc(e.when)}</p>${about ? `<p>${about}</p>` : ''}${e.price ? `<p class="cost">${esc(e.price)}</p>` : ''}</li>`;
+}
+
+function dayHTML(day) {
+  const name = DAY_NAMES[fromISO(day.date).getDay()];
+  const today = day.date === TODAY ? '<span class="today">Today</span>' : '';
+  day.classes = day.classes || [];
+  const n = day.classes.length;
+  if (!n) return `
+      <div class="day"><div class="sum"><span class="d">${name}</span>${today}<span class="n">No classes</span></div></div>`;
+  return `
+      <details class="day"${today ? ' open' : ''}>
+        <summary><span class="d">${name}</span>${today}<span class="n">${n} ${n === 1 ? 'class' : 'classes'}</span></summary>
+        <ul class="slots">
+          ${day.classes.map(c => `<li${c.cancelled ? ' class="off"' : ''}><time>${esc(c.time)}</time><span class="c">${classLabel(c)}</span><span class="t">${c.cancelled ? 'Cancelled' : esc(c.teacher)}</span></li>`).join('')}
+        </ul>
+      </details>`;
+}
 
 const MARQUEE ='Hot Yoga ✺ Hot Pilates ✺ Yin ✺ Restorative ✺ Private Pilates ✺ Reiki ✺ Sound Baths ✺ Workshops ✺ ';
 
@@ -315,16 +328,11 @@ function panel(v, i) {
 
   <section class="sec sched"><div class="wrap">
     <p class="kicker">Schedule</p>
-    <h2>This week’s classes</h2>
-    <p class="sched-note">${WEEK} · All times Central</p>
+    <h2>${STALE ? 'Class schedule' : 'This week’s classes'}</h2>
+    <p class="sched-note">${[weekLabel(), 'All times Central'].filter(Boolean).join(' · ')}</p>
+    ${STALE ? `<p class="stale">This schedule may be out of date. See the <a href="${LINKS.schedule}" target="_blank" rel="noopener">live schedule on Mindbody</a> for this week’s classes.</p>` : ''}
     <div class="days">
-      ${SCHEDULE.map(([name, dow, slots]) => `
-      <details class="day" data-dow="${dow}">
-        <summary><span class="d">${name}</span><span class="n">${slots.length} ${slots.length === 1 ? 'class' : 'classes'}</span></summary>
-        <ul class="slots">
-          ${slots.map(([time, cls, who, off]) => `<li${off ? ' class="off"' : ''}><time>${time}</time><span class="c">${cls}</span><span class="t">${who}</span></li>`).join('')}
-        </ul>
-      </details>`).join('')}
+      ${(DATA.days || []).map(dayHTML).join('')}
     </div>
     <div class="btns"><a class="btn primary" href="${LINKS.schedule}" target="_blank" rel="noopener">Book a Class</a></div>
     <p class="fine">Reserve your spot ahead of time; we don’t take walk-ins.</p>
@@ -376,10 +384,12 @@ function panel(v, i) {
   <section class="sec soon"><div class="wrap">
     <p class="kicker">Events</p>
     <h2>What’s coming up</h2>
+    ${UPCOMING.length ? `
     <ul class="events">
-      ${EVENTS.map(e => `<li class="event"><h3>${e.name}</h3><p class="when">${e.when}</p><p>${e.desc}</p><p class="cost">${e.cost}</p></li>`).join('')}
+      ${UPCOMING.map(eventHTML).join('')}
     </ul>
-    <div class="btns"><a class="btn primary" href="${LINKS.schedule}" target="_blank" rel="noopener">Reserve Your Spot</a></div>
+    <div class="btns"><a class="btn primary" href="${LINKS.schedule}" target="_blank" rel="noopener">Reserve Your Spot</a></div>` : `
+    <p class="lead">Sound baths happen on select Sunday evenings, and new workshops are in the works. Check the <a href="${LINKS.schedule}" target="_blank" rel="noopener">class schedule</a> for this week’s times, or email <a href="mailto:laura@harmonylabatx.com">laura@harmonylabatx.com</a> to hear about the next one first.</p>`}
   </div></section>
 
   <section class="sec find"><div class="wrap">
@@ -403,14 +413,6 @@ const hint = document.getElementById('hint');
 deck.innerHTML = VERSIONS.map(panel).join('');
 tabs.innerHTML = VERSIONS.map((v, i) =>
   `<button role="tab" data-i="${i}" aria-controls="${v.id}" aria-label="Version ${v.letter}: ${v.name}"><b>${v.letter}</b><span>${v.name}</span></button>`).join('');
-
-// Open today's classes in each version's schedule.
-const todayDow = new Date().getDay();
-document.querySelectorAll('.day').forEach(d => {
-  if (+d.dataset.dow !== todayDow) return;
-  d.open = true;
-  d.querySelector('.d').insertAdjacentHTML('afterend', '<span class="today">Today</span>');
-});
 
 let current = -1;
 function setCurrent(i) {

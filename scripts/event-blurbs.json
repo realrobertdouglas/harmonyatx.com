@@ -1,0 +1,5 @@
+{
+  "_note": "Short descriptions for events on the homepage, keyed by the event name exactly as scripts/update_schedule.py prints it. One or two plain sentences using only facts from the event's Mindbody description. No health or medical claims.",
+  "Winter Stillness: Candlelit Sound Bath & Yoga Nidra": "Settle in to crystal singing bowls and guided rest. No experience needed.",
+  "New Year Vision Board Manifestation Workshop": "Breathwork and a guided visualization, then make a vision board to take home. Closes with a sound bath. All materials provided."
+}
