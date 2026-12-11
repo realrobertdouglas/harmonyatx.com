@@ -1,21 +1,455 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HarmonyLab Yoga + Pilates</title>
-  <meta name="robots" content="noindex">
-  <style>
-    html, body { height: 100%; margin: 0; }
-    body { display: grid; place-items: center; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f6f3ee; color: #2b2b2b; text-align: center; padding: 0 16px; }
-    h1 { font-weight: 500; font-size: clamp(1.6rem, 5vw, 2.6rem); margin: 0 0 .4em; }
-    p { margin: 0; color: #666; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>HarmonyLab homepage concepts</title>
+<meta name="claude:search" content="Three design concepts for a yoga and Pilates studio homepage, shown as full-page mockups you swipe between. Swipe left or right, or use the A, B and C switcher at the bottom, to compare a dark warm version, a light serif version and a bold terracotta version. A website redesign comparison, also called a design mockup viewer or A/B/C concept preview.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=DM+Sans:wght@400;500;700&family=Fraunces:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ---------- Swipe deck ---------- */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{overflow:hidden;background:#14100e;font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-text-size-adjust:100%}
+.deck{display:flex;height:100vh;height:100dvh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.panel{flex:0 0 100%;width:100%;min-width:0;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always;-webkit-overflow-scrolling:touch;
+  background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.55;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+
+/* ---------- Version switcher ---------- */
+.switch{position:fixed;z-index:10;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:2px;padding:6px;border-radius:999px;
+  background:rgba(20,16,14,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14)}
+.switch button{appearance:none;border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-width:44px;height:44px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;font-weight:700;white-space:nowrap}
+.switch [role=tab] span{display:none;font-weight:500}
+.switch [role=tab][aria-selected=true]{background:#fff;color:#14100e;padding:0 16px}
+.switch [role=tab][aria-selected=true] span{display:inline}
+.switch .arrow{font-size:1.5rem;line-height:1;padding-bottom:3px}
+.switch .arrow:disabled{opacity:.25;cursor:default}
+.switch button:focus-visible{outline:2px solid #ffb48f;outline-offset:2px}
+.hint{position:fixed;z-index:10;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(20,16,14,.88);color:#fff;padding:8px 16px;border-radius:999px;font-size:.85rem;font-weight:500;white-space:nowrap;transition:opacity .5s;pointer-events:none;border:1px solid rgba(255,255,255,.14)}
+.hint.gone{opacity:0}
+
+/* ---------- Shared page layout ---------- */
+.wrap{width:min(100% - 40px,1040px);margin-inline:auto}
+.panel h1,.panel h2,.panel h3{font-family:var(--head);margin:0;text-wrap:balance}
+.panel p{margin:0 0 1em}
+.panel p:last-child{margin-bottom:0}
+.panel a{color:inherit}
+.sec{padding:clamp(48px,9vw,92px) 0}
+.sec h2{font-size:clamp(1.8rem,6.6vw,3rem);line-height:1.08;margin-bottom:.55em}
+.kicker,.eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--accent);margin:0 0 14px}
+.lead{font-size:1.12rem}
+.btns{display:flex;flex-direction:column;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:8px 26px;border-radius:var(--r);font-weight:700;font-size:1rem;text-decoration:none;border:2px solid transparent;text-align:center}
+.btn.primary{background:var(--accent);color:var(--accent-fg)}
+.btn.secondary{border-color:currentColor}
+.top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0}
+.brand{font-family:var(--head);font-weight:700;text-decoration:none;font-size:1.2rem;line-height:1.1}
+.brand span{display:block;font-family:var(--body);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;font-weight:500;opacity:.8;margin-top:3px}
+.top-cta{font-size:.88rem;font-weight:700;text-decoration:none;padding:10px 16px;border:1.5px solid currentColor;border-radius:var(--r);white-space:nowrap}
+.hero{position:relative;overflow:hidden}
+.hero-text{position:relative;z-index:2}
+.panel .sub{font-size:1.1rem;max-width:34em;margin-top:18px}
+.facts{list-style:none;padding:0;margin:24px 0 0;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.95rem;font-weight:700}
+.facts li{display:flex;align-items:center;gap:9px}
+.facts li::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.75;flex:none}
+.art-label,.marquee{display:none}
+.panel .sched-note{color:var(--muted);font-size:.95rem;margin-top:-6px}
+.days{margin-top:22px;border-top:1px solid var(--line);max-width:720px}
+.day{border-bottom:1px solid var(--line)}
+.day summary{display:flex;align-items:center;gap:10px;padding:16px 0;cursor:pointer;list-style:none;font-weight:700;font-size:1.08rem}
+.day summary::-webkit-details-marker{display:none}
+.day summary .n{font-weight:500;font-size:.88rem;color:var(--muted);margin-left:auto}
+.day summary::after{content:"+";font-size:1.4rem;line-height:1;width:.9em;text-align:center;font-weight:400}
+.day[open] summary::after{content:"–"}
+.day summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.day .today{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;background:var(--accent);color:var(--accent-fg);padding:3px 9px;border-radius:999px;font-weight:700}
+.slots{list-style:none;margin:0;padding:0 0 14px}
+.slots li{display:grid;grid-template-columns:5.1em 1fr auto;gap:10px;padding:9px 0;align-items:baseline;border-top:1px dashed var(--line)}
+.slots time{font-weight:700;font-variant-numeric:tabular-nums}
+.slots .t{color:var(--muted);font-size:.92rem;text-align:right}
+.slots .off .c{text-decoration:line-through;opacity:.65}
+.events{list-style:none;padding:0;margin:22px 0 0}
+.event{padding:20px 0;border-top:1px solid var(--line)}
+.event:last-child{border-bottom:1px solid var(--line)}
+.event h3{font-size:1.3rem;line-height:1.2}
+.panel .event .when{font-weight:700;margin:8px 0;color:var(--accent)}
+.panel .event .cost{font-weight:700;margin-top:8px}
+.v-b .soon .btns{justify-content:center}
+.offer-list{list-style:none;padding:0;margin:28px 0 0;display:grid}
+.offer-list h3{font-size:1.25rem;line-height:1.2}
+.offer-list p{color:var(--muted);margin-top:6px}
+.panel .fine{font-size:.92rem;margin-top:22px}
+address{font-style:normal;margin-bottom:1em}
+.ph{border-bottom:1.5px dashed currentColor;opacity:.75}
+.foot{padding:28px 0 12px;font-size:.82rem;color:var(--muted)}
+@media(min-width:600px){
+  .btns{flex-direction:row;flex-wrap:wrap}
+}
+
+/* ================= Version A — Ember: dark, warm glow, white type ================= */
+.v-a{--bg:#120d0b;--fg:#f7efe8;--muted:#c2b1a4;--accent:#ff6b3d;--accent-fg:#1b0d06;--line:rgba(255,255,255,.14);--card:#1c1411;
+  --head:'DM Sans',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;--r:14px}
+.v-a .hero{min-height:92vh;min-height:92dvh;display:flex;
+  background:radial-gradient(110% 70% at 88% 6%,rgba(255,107,61,.5),transparent 62%),radial-gradient(90% 60% at 0% 100%,rgba(150,34,66,.55),transparent 65%),var(--bg)}
+.v-a .hero .wrap{display:flex;flex-direction:column}
+.v-a .hero-grid{margin-top:auto;padding:48px 0 56px}
+.v-a .hero-art{position:absolute;z-index:0;top:-70px;right:-110px;width:min(84vw,540px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,#ffe6c2 0%,#ffa45e 26%,#ff5a2a 50%,rgba(255,90,42,0) 71%);filter:blur(5px);animation:glow 7s ease-in-out infinite alternate}
+@keyframes glow{from{transform:scale(.94);opacity:.78}to{transform:scale(1.05);opacity:1}}
+.v-a .top-cta{background:rgba(18,13,11,.72);border-color:rgba(255,255,255,.5)}
+.v-a h1{font-size:clamp(2.6rem,11vw,5.2rem);line-height:1;letter-spacing:-.035em;font-weight:700}
+.v-a .sec h2{letter-spacing:-.025em}
+.v-a .heat .wrap{border:1px solid var(--line);border-radius:26px;padding:36px 24px;background:linear-gradient(160deg,rgba(255,107,61,.2),transparent 58%),var(--card)}
+.v-a .offer-list{counter-reset:o}
+.v-a .offer-list li{counter-increment:o;display:grid;grid-template-columns:2.4em 1fr;padding:20px 0;border-top:1px solid var(--line)}
+.v-a .offer-list li::before{content:counter(o,decimal-leading-zero);color:var(--accent);font-weight:700;font-size:.9rem;padding-top:4px}
+.v-a .offer-list li>*{grid-column:2}
+.v-a .newbie .box{background:var(--accent);color:var(--accent-fg);border-radius:26px;padding:36px 24px}
+.v-a .newbie .kicker{color:inherit}
+.v-a .newbie .btn.primary{background:#1b0d06;color:#fff}
+.v-a .together .wrap,.v-a .soon .wrap,.v-a .find .wrap{border-top:1px solid var(--line);padding-top:clamp(36px,7vw,64px)}
+.v-a .together,.v-a .soon,.v-a .find{padding-top:0}
+@media(min-width:800px){
+  .v-a .offer-list{grid-template-columns:1fr 1fr;column-gap:48px}
+  .v-a .heat .wrap,.v-a .newbie .box{padding:56px}
+}
+
+/* ================= Version B — Daylight: light, soft, serif, photo-led ================= */
+.v-b{--bg:#f8f3ea;--fg:#2a1a2b;--muted:#6a5a67;--accent:#4b2348;--accent-fg:#fff;--gold:#85611f;--line:#e4d9c8;--card:#fffdf9;
+  --head:'Fraunces',Georgia,'Times New Roman',serif;--body:'DM Sans',system-ui,sans-serif;--r:999px}
+.v-b .kicker,.v-b .eyebrow{color:var(--gold)}
+.v-b .brand{font-weight:600;font-size:1.35rem}
+.v-b .hero-grid{display:grid;gap:28px;padding:6px 0 52px}
+.v-b .hero-art{height:min(40vh,360px);border-radius:999px 999px 28px 28px;display:grid;place-items:end center;padding:18px;
+  background:radial-gradient(70% 55% at 50% 18%,#fbe9d2 0%,rgba(251,233,210,0) 70%),linear-gradient(180deg,#ecd2c0 0%,#dcc0d6 58%,#b897bf 100%)}
+.v-b .art-label{display:block;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#4b2348;background:rgba(255,255,255,.75);padding:7px 13px;border-radius:999px}
+.v-b h1{font-weight:500;font-size:clamp(2.3rem,9.4vw,4.2rem);line-height:1.05;letter-spacing:-.02em}
+.v-b .sec h2{font-weight:500;letter-spacing:-.015em}
+.v-b .intro{text-align:center}
+.v-b .intro .wrap{max-width:720px}
+.v-b .heat .wrap{background:var(--accent);color:#f8f3ea;border-radius:32px;padding:44px 26px}
+.v-b .heat .kicker{color:#e6c98e}
+.v-b .offer-list{gap:14px}
+.v-b .offer-list li{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.v-b .offer-list li::before{content:"";display:block;width:26px;height:3px;border-radius:3px;background:#b98f45;margin-bottom:14px}
+.v-b .offer-list h3{font-weight:600;font-size:1.35rem}
+.v-b .newbie .box{background:var(--card);border:1.5px solid #c9a868;border-radius:30px;padding:36px 24px;text-align:center}
+.v-b .newbie .btns{justify-content:center}
+.v-b .together,.v-b .soon{text-align:center}
+.v-b .together .btns{justify-content:center}
+.v-b .together .wrap,.v-b .soon .wrap{max-width:640px}
+.v-b .soon{background:#f0e7d9}
+@media(min-width:640px){.v-b .offer-list{grid-template-columns:1fr 1fr}}
+@media(min-width:880px){
+  .v-b .hero-grid{grid-template-columns:1.05fr .95fr;align-items:center;gap:56px;padding:28px 0 80px}
+  .v-b .hero-art{order:2;height:520px}
+  .v-b .offer-list{grid-template-columns:1fr 1fr 1fr}
+  .v-b .heat .wrap{padding:64px}
+}
+
+/* ================= Version C — Clay: bold blocks of colour, big uppercase type ================= */
+.v-c{--bg:#f0e7d8;--fg:#1d1914;--muted:#574e42;--accent:#b5431f;--accent-fg:#fff6ea;--green:#1f3a2e;--line:#1d1914;
+  --head:'Archivo','Arial Narrow',Arial,sans-serif;--body:'DM Sans',system-ui,sans-serif;--r:0px}
+.v-c h1,.v-c h2,.v-c h3,.v-c .brand{text-transform:uppercase;font-weight:900;letter-spacing:-.02em}
+.v-c .hero{background:var(--accent);color:var(--accent-fg);min-height:92vh;min-height:92dvh;display:flex;flex-direction:column}
+.v-c .hero .wrap{flex:1;display:flex;flex-direction:column}
+.v-c .hero-grid{margin-top:auto;padding:40px 0 36px}
+.v-c .hero-art{display:none}
+.v-c .eyebrow{color:inherit}
+.v-c h1{font-size:clamp(2.5rem,12vw,6.2rem);line-height:.92}
+.v-c .hero .btn.primary{background:#fff6ea;color:#1d1914}
+.v-c .marquee{display:flex;overflow:hidden;border-top:2px solid currentColor;padding:13px 0;font-family:var(--head);font-weight:900;text-transform:uppercase;white-space:nowrap;font-size:1.05rem;letter-spacing:.04em}
+.v-c .marquee span{flex:none;padding-right:1.2em;animation:slide 24s linear infinite}
+@keyframes slide{to{transform:translateX(-100%)}}
+.v-c .sec .wrap{border-top:3px solid currentColor;padding-top:20px}
+.v-c .sec h2{font-size:clamp(2.1rem,9.5vw,4.2rem);line-height:.95}
+.v-c .heat{background:var(--green);color:#f0e7d8}
+.v-c .heat .kicker{color:#f3a877}
+.v-c .offer-list{margin-top:18px}
+.v-c .offer-list li{padding:18px 0;border-bottom:2px solid var(--line)}
+.v-c .offer-list h3{font-size:clamp(1.6rem,7vw,2.5rem);line-height:1}
+.v-c .offer-list p{color:var(--fg)}
+.v-c .newbie .price{display:block;font-size:clamp(6rem,34vw,13rem);line-height:.82;color:var(--accent);letter-spacing:-.05em;margin-top:.08em}
+.v-c .together{background:var(--accent);color:var(--accent-fg)}
+.v-c .together .kicker{color:inherit}
+@media(min-width:800px){
+  .v-c .offer-list li{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:baseline}
+  .v-c .offer-list p{margin-top:0}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .v-a .hero-art,.v-c .marquee span{animation:none}
+  .hint{transition:none}
+}
+</style>
 </head>
 <body>
-  <main>
-    <h1>HarmonyLab Yoga + Pilates</h1>
-    <p>A new website is on its way.</p>
-  </main>
+
+<main class="deck" id="deck" aria-label="Three homepage design versions. Swipe left or right to compare."></main>
+
+<div class="hint" id="hint" aria-hidden="true">← Swipe to compare 3 versions →</div>
+
+<nav class="switch" aria-label="Design versions">
+  <button class="arrow" id="prev" aria-label="Previous version">‹</button>
+  <div role="tablist" id="tabs" style="display:flex;gap:2px"></div>
+  <button class="arrow" id="next" aria-label="Next version">›</button>
+</nav>
+
+<script>
+/* Design preview only: three concepts for the HarmonyLab Yoga + Pilates homepage.
+   Copy comes from harmonylab-homepage-copy.md. Text in [brackets] still needs the owner's input. */
+
+const LINKS = {
+  schedule: 'https://clients.mindbodyonline.com/classic/ws?studioid=6148&stype=-7&sTG=22&sView=week&sLoc=0',
+  pricing:  'https://www.harmonylabatx.com/plans-pricing',   // stand-in until the new-student Mindbody link is supplied
+  classes:  'https://www.harmonylabatx.com/blank-page',
+  couples:  'https://clients.mindbodyonline.com/classic/ws?studioid=6148&stype=41&sTG=22&prodId=1998',
+  map:      'https://www.google.com/maps/search/?api=1&query=2951+Ranch+Rd+620+S+%23205+Austin+TX+78738'
+};
+
+const VERSIONS = [
+  { id: 'a', letter: 'A', name: 'Ember',
+    headline: 'Hot Yoga and Pilates in Lakeway',
+    sub: 'Hot power yoga, hot Pilates and yin, taught in classes of three people or fewer. All levels welcome, just off Ranch Road 620 in Austin, TX.' },
+  { id: 'b', letter: 'B', name: 'Daylight',
+    headline: 'Lakeway’s Small-Class Hot Yoga and Pilates Studio',
+    sub: 'Sweat, build strength and slow down with three people or fewer in every class. Find us behind the Grove on Ranch Road 620, Austin, TX.' },
+  { id: 'c', letter: 'C', name: 'Clay',
+    headline: 'Hot Yoga and Pilates for Lakeway and Austin',
+    sub: 'Heated yoga and Pilates, slower yin, and sound baths on Sundays. New students get two weeks of unlimited classes for $60.' }
+];
+
+const OFFERS = [
+  ['Hot Yoga', 'From the set 26-posture class to themed power flows, all in a heated room.'],
+  ['Hot Pilates', 'Low-impact core and strength work on the mat, in the heated room.'],
+  ['Yin + Restorative', 'Slow, supported poses held for two to ten minutes, opening with guided meditation and breathing.'],
+  ['Private + Small-Group Pilates', 'Sessions built around you, on the mat or on equipment including the Reformer, Cadillac and Wunda Chair.'],
+  ['Reiki', 'A quiet, private energy-work session that many people find deeply relaxing.'],
+  ['Sunday Sound Baths', 'Lie back and rest to the sound of crystal singing bowls on select Sunday evenings. See “What’s coming up” for the next date.'],
+  ['Workshops', 'Weekend sessions to go deeper. Recent ones: Crochet to Calm and an arm-balance workshop.']
+];
+
+/* Snapshot of the studio's public Mindbody schedule, read December 10, 2026.
+   On the real site this block should be Mindbody's live schedule, not typed-in text. */
+const WEEK = 'Week of December 7–13';
+const SCHEDULE = [
+  ['Monday', 1, [
+    ['9:30 am', 'Hot Pilates', 'Nicki'],
+    ['12:00 pm', 'Hot Power Yoga', 'Nicki'],
+    ['6:00 pm', 'Hot Power Yoga', 'Laura'],
+    ['7:30 pm', 'Candlelight Yin', 'Laura']]],
+  ['Tuesday', 2, [
+    ['8:00 am', 'Hot Power Yoga', 'Laura'],
+    ['9:30 am', 'Hot Power Yoga', 'Laura'],
+    ['12:00 pm', 'Hot Pilates', 'Laura'],
+    ['1:15 pm', 'Breathwork &amp; Meditation · 45 min', 'Laura'],
+    ['6:00 pm', 'Hot Pilates', 'Nora Jeanne']]],
+  ['Wednesday', 3, [
+    ['8:00 am', 'Hot Power Yoga', 'Cancelled Dec 9', true],
+    ['9:30 am', 'Sculpt and Flow', 'Laura'],
+    ['12:00 pm', 'Hot Power Yoga', 'Laura'],
+    ['6:00 pm', 'Hot Power Yoga', 'Eva']]],
+  ['Thursday', 4, [
+    ['8:00 am', 'Hot Power Yoga', 'Eva'],
+    ['9:30 am', 'Hot Power Yoga', 'Eva'],
+    ['12:00 pm', 'Hot Power Yoga', 'Nicki'],
+    ['6:00 pm', 'Hot Pilates', 'Nora Jeanne']]],
+  ['Friday', 5, [
+    ['8:00 am', 'Hot Power Yoga', 'Laura'],
+    ['9:30 am', 'Hot Pilates', 'Laura'],
+    ['12:00 pm', 'Hot Slow Power Flow', 'Laura'],
+    ['4:30 pm', 'Yin Yoga · in studio or @home', 'Brandy']]],
+  ['Saturday', 6, [
+    ['10:00 am', 'Hot Power Yoga · 75 min', 'Laura']]],
+  ['Sunday', 0, [
+    ['12:00 pm', 'Hot Power Yoga', 'Nicki'],
+    ['6:00 pm', 'Candlelit Sound Bath &amp; Yoga Nidra · special event', 'Laura']]]
+];
+
+/* Upcoming events from the studio's public Mindbody workshops tab, read December 10, 2026. */
+const EVENTS = [
+  { name: 'Winter Stillness: Candlelit Sound Bath &amp; Yoga Nidra',
+    when: 'Sunday, December 13 · 6:00–7:00 PM',
+    desc: 'Settle in to crystal singing bowls and guided rest. No experience needed. With Laura.',
+    cost: '$35 members · $40 non-members' },
+  { name: 'New Year Vision Board Workshop',
+    when: 'Sunday, January 10 · 5:00–8:00 PM',
+    desc: 'Breathwork and a guided visualization, then make a vision board to take home. Closes with a sound bath. All materials provided. With Laura.',
+    cost: '$45' }
+];
+
+const MARQUEE ='Hot Yoga ✺ Hot Pilates ✺ Yin ✺ Restorative ✺ Private Pilates ✺ Reiki ✺ Sound Baths ✺ Workshops ✺ ';
+
+function panel(v, i) {
+  return `
+<article class="panel v-${v.id}" id="${v.id}" role="tabpanel" aria-label="Version ${v.letter}: ${v.name}">
+  <header class="hero">
+    <div class="wrap">
+      <div class="top">
+        <a class="brand" href="#${v.id}">HarmonyLab<span>Yoga + Pilates</span></a>
+        <a class="top-cta" href="${LINKS.schedule}" target="_blank" rel="noopener">Schedule</a>
+      </div>
+      <div class="hero-grid">
+        <div class="hero-art" aria-hidden="true"><span class="art-label">Studio photo goes here</span></div>
+        <div class="hero-text">
+          <p class="eyebrow">Lakeway · Austin, TX</p>
+          <h1>${v.headline}</h1>
+          <p class="sub">${v.sub}</p>
+          <div class="btns">
+            <a class="btn primary" href="${LINKS.schedule}" target="_blank" rel="noopener">View Class Schedule</a>
+            <a class="btn secondary" href="${LINKS.pricing}" target="_blank" rel="noopener">New Here? 2 Weeks for $60</a>
+          </div>
+          <ul class="facts">
+            <li>Three people or fewer per class</li>
+            <li>Sound baths on Sundays</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="marquee" aria-hidden="true"><span>${MARQUEE.repeat(2)}</span><span>${MARQUEE.repeat(2)}</span></div>
+  </header>
+
+  <section class="sec sched"><div class="wrap">
+    <p class="kicker">Schedule</p>
+    <h2>This week’s classes</h2>
+    <p class="sched-note">${WEEK} · All times Central</p>
+    <div class="days">
+      ${SCHEDULE.map(([name, dow, slots]) => `
+      <details class="day" data-dow="${dow}">
+        <summary><span class="d">${name}</span><span class="n">${slots.length} ${slots.length === 1 ? 'class' : 'classes'}</span></summary>
+        <ul class="slots">
+          ${slots.map(([time, cls, who, off]) => `<li${off ? ' class="off"' : ''}><time>${time}</time><span class="c">${cls}</span><span class="t">${who}</span></li>`).join('')}
+        </ul>
+      </details>`).join('')}
+    </div>
+    <div class="btns"><a class="btn primary" href="${LINKS.schedule}" target="_blank" rel="noopener">Book a Class</a></div>
+    <p class="fine">Reserve your spot ahead of time; we don’t take walk-ins.</p>
+  </div></section>
+
+  <section class="sec intro"><div class="wrap">
+    <p class="kicker">Who we are</p>
+    <h2>A neighborhood studio for heat, strength and stillness</h2>
+    <p class="lead">HarmonyLab is a yoga and Pilates studio in Lakeway, owned and led by Laura Nosek-Sander. Every class is kept to three people or fewer, so your teacher can give you real attention. We teach hot power yoga, hot Pilates and slower yin classes, with sound baths on Sundays and private Pilates and reiki by appointment.</p>
+    <p>First class ever? Tell your teacher at check-in, or start with Harmony Beginnings.</p>
+  </div></section>
+
+  <section class="sec heat"><div class="wrap">
+    <p class="kicker">What to expect in a hot class</p>
+    <h2>Where Heat Meets Healing</h2>
+    <p class="lead">Our hot yoga and hot Pilates classes are taught in a heated room. Warm muscles are easier to move and stretch, and a good sweat is part of the practice.</p>
+    <p>New to heat? Bring water, go at your own pace, and rest whenever you need to. With three people or fewer in class, your teacher can help you find the right level.</p>
+  </div></section>
+
+  <section class="sec offer"><div class="wrap">
+    <p class="kicker">Classes and services</p>
+    <h2>What we offer</h2>
+    <p class="lead">Every class is three people or fewer.</p>
+    <ul class="offer-list">
+      ${OFFERS.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}
+    </ul>
+    <div class="btns">
+      <a class="btn primary" href="${LINKS.classes}" target="_blank" rel="noopener">See All Classes</a>
+      <a class="btn secondary" href="${LINKS.pricing}" target="_blank" rel="noopener">Plans &amp; Pricing</a>
+    </div>
+  </div></section>
+
+  <section class="sec newbie"><div class="wrap"><div class="box">
+    <p class="kicker">New students</p>
+    <h2>New here? Two weeks for <span class="price">$60</span></h2>
+    <p class="lead">Unlimited classes for 14 days in a row, so you can try different styles and teachers before you decide.</p>
+    <p>For new students only. Buy it before your first class.</p>
+    <div class="btns"><a class="btn primary" href="${LINKS.pricing}" target="_blank" rel="noopener">Get Two Weeks for $60</a></div>
+    <p class="fine"><strong>Before your first class:</strong> Reserve your spot in Mindbody ahead of time; we don’t take walk-ins. Arrive 15 minutes early so your teacher can check you in. Mat rentals are $5.</p>
+  </div></div></section>
+
+  <section class="sec together"><div class="wrap">
+    <p class="kicker">Couples and families</p>
+    <h2>Practice together</h2>
+    <p class="lead"><strong>Couples Special:</strong> two memberships for $250. Add another family member for $75 each.</p>
+    <div class="btns"><a class="btn secondary" href="${LINKS.couples}" target="_blank" rel="noopener">Shop Now</a></div>
+  </div></section>
+
+  <section class="sec soon"><div class="wrap">
+    <p class="kicker">Events</p>
+    <h2>What’s coming up</h2>
+    <ul class="events">
+      ${EVENTS.map(e => `<li class="event"><h3>${e.name}</h3><p class="when">${e.when}</p><p>${e.desc}</p><p class="cost">${e.cost}</p></li>`).join('')}
+    </ul>
+    <div class="btns"><a class="btn primary" href="${LINKS.schedule}" target="_blank" rel="noopener">Reserve Your Spot</a></div>
+  </div></section>
+
+  <section class="sec find"><div class="wrap">
+    <p class="kicker">Visit</p>
+    <h2>Find us</h2>
+    <address class="lead"><strong>HarmonyLab Yoga + Pilates</strong><br>2951 Ranch Rd 620 S #205<br>Austin, TX 78738</address>
+    <p>We’re in Lakeway, behind the Grove — formerly the Baptiste Power Yoga Austin space.</p>
+    <p>Phone: <span class="ph">[phone number]</span><br>Email: <a href="mailto:laura@harmonylabatx.com">laura@harmonylabatx.com</a></p>
+    <div class="btns"><a class="btn secondary" href="${LINKS.map}" target="_blank" rel="noopener">Get Directions</a></div>
+    <p class="foot">Design concept ${v.letter} of ${VERSIONS.length} (“${v.name}”). A preview, not the live site.</p>
+  </div></section>
+</article>`;
+}
+
+const deck = document.getElementById('deck');
+const tabs = document.getElementById('tabs');
+const prev = document.getElementById('prev');
+const next = document.getElementById('next');
+const hint = document.getElementById('hint');
+
+deck.innerHTML = VERSIONS.map(panel).join('');
+tabs.innerHTML = VERSIONS.map((v, i) =>
+  `<button role="tab" data-i="${i}" aria-controls="${v.id}" aria-label="Version ${v.letter}: ${v.name}"><b>${v.letter}</b><span>${v.name}</span></button>`).join('');
+
+// Open today's classes in each version's schedule.
+const todayDow = new Date().getDay();
+document.querySelectorAll('.day').forEach(d => {
+  if (+d.dataset.dow !== todayDow) return;
+  d.open = true;
+  d.querySelector('.d').insertAdjacentHTML('afterend', '<span class="today">Today</span>');
+});
+
+let current = -1;
+function setCurrent(i) {
+  if (i === current) return;
+  if (current !== -1) hint.classList.add('gone');
+  current = i;
+  [...tabs.children].forEach((t, n) => t.setAttribute('aria-selected', n === i ? 'true' : 'false'));
+  prev.disabled = i === 0;
+  next.disabled = i === VERSIONS.length - 1;
+  try { history.replaceState(null, '', '#' + VERSIONS[i].id); } catch (e) { /* hash is a convenience only */ }
+}
+function go(i, smooth = true) {
+  i = Math.max(0, Math.min(VERSIONS.length - 1, i));
+  deck.scrollTo({ left: i * deck.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+}
+
+let ticking = false;
+deck.addEventListener('scroll', () => {
+  if (ticking) return;
+  ticking = true;
+  requestAnimationFrame(() => {
+    setCurrent(Math.round(deck.scrollLeft / deck.clientWidth));
+    ticking = false;
+  });
+}, { passive: true });
+
+tabs.addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) go(+b.dataset.i); });
+prev.addEventListener('click', () => go(current - 1));
+next.addEventListener('click', () => go(current + 1));
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') go(current + 1);
+  if (e.key === 'ArrowLeft') go(current - 1);
+});
+window.addEventListener('resize', () => go(current, false));
+
+const start = Math.max(0, VERSIONS.findIndex(v => '#' + v.id === location.hash));
+setCurrent(start);
+go(start, false);
+setTimeout(() => hint.classList.add('gone'), 6000);
+</script>
 </body>
 </html>
